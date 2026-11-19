@@ -5,8 +5,9 @@
 package fr.lirmm.fca4j.cli.io;
 
 import java.io.BufferedReader;
-import java.io.FileReader;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.Reader;
 import java.util.ArrayList;
 
@@ -52,6 +53,15 @@ public class MyParseRcft {
 		
 	}
 	
+	/** Family name used when none is provided. */
+	public static final String DEFAULT_FAMILY_NAME = "family";
+
+	/**
+	 * Keyword of the optional header comment giving the family name:
+	 * {@code # family <name>}. Being a comment, it is ignored by older readers.
+	 */
+	public static final String FAMILY_NAME_KEYWORD = "family";
+
 	/** The line number. */
 	private int lineNumber;
 	
@@ -63,11 +73,13 @@ public class MyParseRcft {
 	 * @throws Exception the exception
 	 */
 	public RCAFamily parse(String path) throws Exception{
-            return parse(new FileReader(path),new BitSetFactory());
+            return parse(new InputStreamReader(new FileInputStream(path),"UTF-8"),new BitSetFactory(),RCFTReader.familyNameOf(path));
         }
 	
 	/**
 	 * Parses the.
+	 * The RCFT format does not store a family name: the family is named
+	 * {@link #DEFAULT_FAMILY_NAME}.
 	 *
 	 * @param reader the reader
 	 * @param factory the factory
@@ -75,8 +87,25 @@ public class MyParseRcft {
 	 * @throws Exception the exception
 	 */
 	public RCAFamily parse(Reader reader,ISetFactory factory) throws Exception{
+		return parse(reader,factory,DEFAULT_FAMILY_NAME);
+	}
+
+	/**
+	 * Parses the.
+	 * The family name is taken from the header comment {@code # family <name>}
+	 * if present before the first context, otherwise from {@code familyName}.
+	 *
+	 * @param reader the reader
+	 * @param factory the factory
+	 * @param familyName the name given to the family when the file does not declare one
+	 * @return the RCA family
+	 * @throws Exception the exception
+	 */
+	public RCAFamily parse(Reader reader,ISetFactory factory,String familyName) throws Exception{
 		lineNumber=0;
-		RCAFamily rcf = new RCAFamily(reader.toString(),factory);
+		String name = familyName==null||familyName.isEmpty()?DEFAULT_FAMILY_NAME:familyName;
+		// the family is created at the first context, once the header comments are read
+		RCAFamily rcf = null;
 		BufferedReader input = new BufferedReader(reader);
 
 
@@ -84,17 +113,43 @@ public class MyParseRcft {
 		lineNumber++;
 		while( line != null ) {
 			String tline = line.trim();
-			if ( tline.startsWith("FormalContext") )
+			if ( tline.startsWith("FormalContext") ) {
+				if (rcf==null) rcf = new RCAFamily(name,factory);
 				parseOAContext(rcf,input,tline,factory);
-			else if ( tline.startsWith("RelationalContext") )
+			}
+			else if ( tline.startsWith("RelationalContext") ) {
+				if (rcf==null) rcf = new RCAFamily(name,factory);
 				parseRelationalContext(rcf,input,tline,factory);
-			else if (!tline.startsWith("#")&&!tline.equals(""))
+			}
+			else if (tline.startsWith("#")) {
+				if (rcf==null) {
+					String declared = parseFamilyNameComment(tline);
+					if (declared!=null) name = declared;
+				}
+			}
+			else if (!tline.equals(""))
 				throw new MyParserException("Unknown context type.",lineNumber,0);
 			
 			line = input.readLine();
 			lineNumber++;
 		}
+		if (rcf==null) rcf = new RCAFamily(name,factory);
                 return rcf;
+	}
+
+	/**
+	 * Family name declared by a header comment {@code # family <name>}.
+	 *
+	 * @param commentLine a trimmed line starting with '#'
+	 * @return the declared name, or null if the line is not a family name declaration
+	 */
+	static String parseFamilyNameComment(String commentLine) {
+		String body = commentLine.substring(1).trim();
+		if (body.length() <= FAMILY_NAME_KEYWORD.length() || !body.startsWith(FAMILY_NAME_KEYWORD)
+				|| !Character.isWhitespace(body.charAt(FAMILY_NAME_KEYWORD.length())))
+			return null;
+		String declared = body.substring(FAMILY_NAME_KEYWORD.length()).trim();
+		return declared.isEmpty() ? null : declared;
 	}
 
 	/**

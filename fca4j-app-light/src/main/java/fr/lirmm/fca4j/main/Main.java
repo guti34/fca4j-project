@@ -20,9 +20,11 @@ import fr.lirmm.fca4j.command.AOCPosetBuilder;
 import fr.lirmm.fca4j.command.Binarizer;
 import fr.lirmm.fca4j.command.Clarifier;
 import fr.lirmm.fca4j.command.Command;
+import fr.lirmm.fca4j.command.Compare;
 import fr.lirmm.fca4j.command.Conversion;
 import fr.lirmm.fca4j.command.DBasisBuilder;
 import fr.lirmm.fca4j.command.FamilyCommand;
+import fr.lirmm.fca4j.command.ImplicationChains;
 import fr.lirmm.fca4j.command.Inspect;
 import fr.lirmm.fca4j.command.Irreductible;
 import fr.lirmm.fca4j.command.LatticeBuilder;
@@ -56,9 +58,10 @@ public class Main {
 	public final static void main(String[] args) {
 		AbstractSetContext setContext = new SetContextLight();
 		commands = new Command[] { new LatticeBuilder(setContext), new AOCPosetBuilder(setContext),
-				new RuleBasisBuilder(setContext),new DBasisBuilder(setContext), new Clarifier(setContext), new Reducer(setContext),
+				new RuleBasisBuilder(setContext),new DBasisBuilder(setContext), new ImplicationChains(setContext), new Clarifier(setContext), new Reducer(setContext),
 				new Inspect(setContext), new Irreductible(setContext), new Binarizer(setContext),
-				new Conversion(setContext), new FamilyCommand(setContext), new RCACommand(setContext),new RCAImport(setContext) };
+				new Conversion(setContext), new FamilyCommand(setContext), new RCACommand(setContext),new RCAImport(setContext),
+				new Compare(setContext) };
 
 		boolean help = false;
 		for (String arg : args) {

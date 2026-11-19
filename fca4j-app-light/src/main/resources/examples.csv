@@ -5,3 +5,6 @@ aocposet;my.data -i CXT -g mygraphic.dot -d FULL;compute aoc-poset from my.data 
 convert;ord6magic04.cxt ord6magic04.csv -s SEMICOLON;"convert file ""ord6magic04.cxt"" in CXT format to file ""ord6magic04.csv""  in CSV format with a semicolon "";"" as separator"
 convert;mycsv.tab -i CSV -s TAB myslf.txt -o SLF;"convert from file ""mycsv.tab"" written in CSV format with tab as separator to file ""myslf.txt"" in SLF format"
 convert;mydata.cex -o XML;"convert file ""mydata.cex"" (ConExp format) to standard output in XML(Galicia v3) format"
+compare;run1.cxt run2.cxt;compare two formal contexts: objects, attributes and incidence (matched by names)
+compare;before.rcft after.rcfal -max 0;compare two relational context families (structure, scaling operators and contexts) and list all differences
+compare;myfamily.rcft person.csv -s SEMICOLON -n Person;look for the context of person.csv in myfamily.rcft and compare it with the context named Person, or with the closest one if there is none

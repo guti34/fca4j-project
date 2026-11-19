@@ -47,6 +47,25 @@ public class RCFTReader {
         	          new GZIPInputStream(new FileInputStream(filePath)), "UTF-8")
         	    : new InputStreamReader(
         	          new FileInputStream(filePath), "UTF-8");
-        return parser.parse(new BufferedReader(reader),factory);
+        return parser.parse(new BufferedReader(reader),factory,familyNameOf(filePath));
+    }
+
+    /**
+     * Family name derived from a file path: the file name without its
+     * extension(s), e.g. "data/cars.rcft" and "data/cars.rcft.gz" give "cars".
+     * The RCFT format does not store a family name.
+     *
+     * @param filePath the file path
+     * @return the family name, or {@link MyParseRcft#DEFAULT_FAMILY_NAME} if empty
+     */
+    public static String familyNameOf(String filePath) {
+        // '/' and '\\' both accepted, whatever the platform
+        String name = filePath.substring(Math.max(filePath.lastIndexOf('/'), filePath.lastIndexOf('\\')) + 1);
+        if (name.toLowerCase().endsWith(".gz"))
+            name = name.substring(0, name.length() - 3);
+        int dot = name.lastIndexOf('.');
+        if (dot >= 0)
+            name = name.substring(0, dot);
+        return name.isEmpty() ? MyParseRcft.DEFAULT_FAMILY_NAME : name;
     }
 }

@@ -7,7 +7,6 @@ package fr.lirmm.fca4j.cli.io;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
@@ -66,9 +65,13 @@ public class RCFTWriter {
 			if (compressed) {
 				fw = new BufferedWriter(new OutputStreamWriter(new GZIPOutputStream(new FileOutputStream(f)), "UTF-8"));
 			} else {
-				fw = new BufferedWriter(new FileWriter(f, false));
+				fw = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(f), "UTF-8"));
 			}
 		}
+		// family name as a header comment (ignored by older readers)
+		String familyName = rcf.getName();
+		if (familyName != null && !familyName.trim().isEmpty())
+			fw.write("# " + MyParseRcft.FAMILY_NAME_KEYWORD + " " + familyName.trim().replaceAll("[\\r\\n]+", " ") + "\n\n");
 		for (FormalContext fc : rcf.getFormalContexts()) {
 			writeFC(fw, rcf, fc.getContext(), mode, conceptOrderFinder);
 		}
