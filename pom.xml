@@ -4,7 +4,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>fr.lirmm.fca4j</groupId>
 	<artifactId>fca4j-parent</artifactId>
-	<version>0.5.1</version>
+	<version>${revision}</version>
 	<packaging>pom</packaging>
 	<name>FCA4J</name>
 	<description>a Java toolkit for formal concept analysis purposes</description>
@@ -44,6 +44,7 @@
 		</developer>
 	</developers>
 	<properties>
+		<revision>0.5.1</revision>
 		<maven.compiler.release>8</maven.compiler.release>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 	</properties>
