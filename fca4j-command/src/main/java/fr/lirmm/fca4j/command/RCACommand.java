@@ -338,7 +338,7 @@ public class RCACommand extends Command {
 			nameWithReducedIntent = false;
 		nameWithReducedIntent2 = line.hasOption("rai");
 		if (line.hasOption("nds") && !(line.hasOption("cd") || line.hasOption("cdu"))) {
-			throw new Exception("option -s is reserved to concept description. Must be used with -cd option");
+			throw new Exception("option -nds is reserved to concept description. Must be used with -cd option");
 		}
 		if (line.hasOption("cd")) {
 			String cdFolderPath = line.getOptionValue("cd");
