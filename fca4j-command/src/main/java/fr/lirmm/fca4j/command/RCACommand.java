@@ -337,8 +337,8 @@ public class RCACommand extends Command {
 		if (nameWithFullIntent)
 			nameWithReducedIntent = false;
 		nameWithReducedIntent2 = line.hasOption("rai");
-		if (line.hasOption("s") && !(line.hasOption("cd") || line.hasOption("cdu"))) {
-			throw new Exception("option -s is reserved to concept description. Must be used with -cd option");
+		if (line.hasOption("nds") && !(line.hasOption("cd") || line.hasOption("cdu"))) {
+			throw new Exception("option -nds is reserved to concept description. Must be used with -cd option");
 		}
 		if (line.hasOption("cd")) {
 			String cdFolderPath = line.getOptionValue("cd");
@@ -355,7 +355,7 @@ public class RCACommand extends Command {
 				throw new Exception("path " + cdFolderPath + " to store concept descriptions is not a directory");
 			}
 			// s option limit search of siblings to produce constraints
-			siblingDeepSearch = !line.hasOption("s");
+			siblingDeepSearch = !line.hasOption("nds");
 		}
 		if (line.hasOption("cdu")) {
 			String filePath = line.getOptionValue("cdu");
@@ -365,7 +365,7 @@ public class RCACommand extends Command {
 			} else if (!cdFile.canWrite())
 				throw new Exception("the specified datalog file path is not writable !");
 			// s option limit search of siblings to produce constraints
-			siblingDeepSearch = !line.hasOption("s");
+			siblingDeepSearch = !line.hasOption("nds");
 		}
 
 	}
