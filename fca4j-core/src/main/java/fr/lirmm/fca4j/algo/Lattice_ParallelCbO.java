@@ -720,8 +720,10 @@ public class Lattice_ParallelCbO implements AbstractAlgo<IConceptOrder> {
 	}
 
 	private void logStats() {
-		for (String serie : chrono.getSerieNames())
-			System.out.println(serie + ": " + chrono.getResult(serie));
+		if (null != chrono) {
+			for (String serie : chrono.getSerieNames())
+				System.out.println(serie + ": " + chrono.getResult(serie));
+		}
 		System.out.println("=== Lattice ParallelCbO stats ===");
 		System.out.println("attributes         : " + attrCount);
 		System.out.println("concepts (total)   : " + totalNewConcepts);
