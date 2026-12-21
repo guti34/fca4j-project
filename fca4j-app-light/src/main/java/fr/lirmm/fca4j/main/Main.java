@@ -108,7 +108,6 @@ public class Main {
 		        exitCode = 1;
 		    }
 		};
-
 		if (timeout > 0) {
 		    Thread worker = new Thread(task, "fca4j-algo");
 		    worker.start();
